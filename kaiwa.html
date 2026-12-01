@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>Thẻ từ vựng Nhật – Việt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Mặc định: giao diện tối, dịu mắt cho ban đêm */
+  :root {
+    --bg: #0e1116;
+    --ink: #d8dce6;
+    --muted: #8b93a7;
+    --line: #262c3a;
+    --btn: #3b4a6b;
+    --btn-ink: #e8ecf5;
+    --face-a: #1d2636;      /* mặt trước: xanh đá, mát */
+    --face-a-ink: #dde3ef;
+    --stamp-a: #34415c;
+    --face-b: #33291f;      /* mặt sau: nâu ấm, ít ánh xanh */
+    --face-b-ink: #ecdfcc;
+    --stamp-b: #54422f;
+    --focus: #e0897b;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #e9ecf0; --ink: #1f2a44; --muted: #5d6783; --line: #c5ccd9;
+      --btn: #243357; --btn-ink: #f1f3f8;
+      --face-a: #f8f9fb; --face-a-ink: #1f2a44; --stamp-a: #243357;
+      --face-b: #efe2cd; --face-b-ink: #3a2c1c; --stamp-b: #6b4f2f;
+      --focus: #b3362b; color-scheme: light;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: 'Be Vietnam Pro', 'Zen Kaku Gothic New', system-ui, sans-serif;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+  }
+  .app {
+    height: 100vh; height: 100dvh;
+    max-width: 560px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 10px;
+    padding: calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right))
+             calc(12px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  }
+  button { font: inherit; color: inherit; }
+  button:focus-visible, input:focus-visible, .card:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .modes button { background: transparent; border: 0; color: var(--muted); padding: 11px 6px; font-size: 15px; cursor: pointer; }
+  .modes button + button { border-left: 1px solid var(--line); }
+  .modes button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); }
+
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .progress { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 64px; }
+  .tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .tools button {
+    background: transparent; border: 1px solid var(--line); color: var(--muted);
+    padding: 8px 10px; border-radius: 10px; font-size: 13px; cursor: pointer;
+  }
+  .tools button[aria-pressed="true"] { color: var(--ink); border-color: var(--muted); }
+
+  .study { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+  .scene { flex: 1; min-height: 0; perspective: 1400px; }
+  .card {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d; transition: transform .5s cubic-bezier(.3,.7,.2,1);
+    cursor: pointer;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; border-radius: 20px;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    display: flex; align-items: center; justify-content: center;
+    padding: 64px 20px 24px; text-align: center; overflow: hidden;
+  }
+  .face.a { background: var(--face-a); color: var(--face-a-ink); --stamp: var(--stamp-a); }
+  .face.b { background: var(--face-b); color: var(--face-b-ink); --stamp: var(--stamp-b); transform: rotateY(180deg); }
+  .no {
+    position: absolute; top: 16px; left: 16px; min-width: 40px; height: 40px; padding: 0 10px;
+    border-radius: 9px; background: var(--stamp); color: inherit;
+    display: grid; place-items: center; font-weight: 600; font-size: 16px; font-variant-numeric: tabular-nums;
+  }
+  .lang { position: absolute; top: 26px; right: 18px; font-size: 14px; opacity: .65; }
+  .text { font-size: clamp(28px, 9vw, 46px); line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; max-width: 100%; }
+  .text.jp { font-family: 'Zen Kaku Gothic New', 'Be Vietnam Pro', sans-serif; font-weight: 700; line-height: 2; }
+  .text.long { font-size: clamp(21px, 6.2vw, 30px); }
+  .text ruby { ruby-position: over; }
+  .text rt { font-size: .42em; font-weight: 500; opacity: .85; letter-spacing: .02em; }
+  .text rp { display: none; }
+
+  /* Mặt sau: chữ của mặt trước hiện nhỏ ở dưới */
+  .face.b { flex-direction: column; }
+  .sub {
+    margin-top: 22px; padding-top: 16px; max-width: 100%;
+    border-top: 1px solid rgba(128, 128, 128, .35);
+    font-size: clamp(14px, 4vw, 17px); line-height: 1.5; font-weight: 500; opacity: .72; overflow-wrap: anywhere;
+  }
+  .sub.jp { font-family: 'Zen Kaku Gothic New', 'Be Vietnam Pro', sans-serif; line-height: 1.9; }
+  .sub ruby { ruby-position: over; }
+  .sub rt { font-size: .5em; }
+  .sub rp { display: none; }
+
+  .actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
+  .actions button {
+    font-weight: 600; font-size: 17px; min-height: 58px; border-radius: 14px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+  }
+  .actions button.primary { background: var(--btn); color: var(--btn-ink); border-color: transparent; }
+  .actions button:active { transform: scale(.98); }
+
+  .state { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); line-height: 1.6; padding: 0 12px; }
+  .state.err { color: var(--focus); }
+
+  .settings { border: 1px solid var(--line); border-radius: 14px; padding: 12px; font-size: 14px; color: var(--muted); }
+  .cfg { display: flex; gap: 8px; }
+  .cfg input {
+    flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 11px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--face-a); color: var(--face-a-ink);
+  }
+  .cfg button { padding: 11px 16px; border-radius: 10px; border: 0; background: var(--btn); color: var(--btn-ink); font-size: 15px; cursor: pointer; }
+  .note { margin: 10px 0 0; line-height: 1.55; }
+
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+  @media (max-height: 560px) { .face { padding-top: 56px; } .text { font-size: clamp(22px, 6vw, 34px); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="modes" role="group" aria-label="Mặt hiện đầu tiên">
+    <button type="button" data-mode="jp" aria-pressed="true">日本語</button>
+    <button type="button" data-mode="vi" aria-pressed="false">Tiếng Việt</button>
+    <button type="button" data-mode="rand" aria-pressed="false">Ngẫu nhiên</button>
+  </div>
+
+  <div class="bar">
+    <div class="progress" id="progress" aria-live="polite"></div>
+    <div class="tools">
+      <button type="button" id="furiBtn" aria-pressed="true">Furigana</button>
+      <button type="button" id="refreshBtn">Cập nhật</button>
+      <button type="button" id="cfgBtn" aria-expanded="false">Sheet</button>
+    </div>
+  </div>
+
+  <section class="settings" id="settings" hidden>
+    <div class="cfg">
+      <input id="sheetInput" type="url" inputmode="url" placeholder="Dán link Google Sheet" aria-label="Link Google Sheet">
+      <button type="button" id="saveBtn">Tải</button>
+    </div>
+    <p class="note">Ba cột theo thứ tự: STT, tiếng Nhật, tiếng Việt. Dòng tiêu đề (nếu có) sẽ tự bỏ qua. Dán link thường của sheet (dạng docs.google.com/spreadsheets/d/…/edit), đã chia sẻ “Bất kỳ ai có đường liên kết”. Muốn học tab khác thì mở tab đó rồi copy link từ thanh địa chỉ.</p>
+    <p class="note">Vuốt sang trái để sang thẻ mới, vuốt sang phải để quay lại thẻ trước. Chạm vào thẻ để lật. Sheet có thay đổi thì bấm “Cập nhật”; trang cũng tự cập nhật khi bạn quay lại sau hơn 5 phút.</p>
+  </section>
+
+  <div id="state" class="state">Đang tải dữ liệu…</div>
+
+  <div id="study" class="study" hidden>
+    <div class="scene" id="scene">
+      <div class="card" id="card" role="button" tabindex="0" aria-label="Lật thẻ">
+        <div class="face a">
+          <span class="no" id="noA"></span><span class="lang" id="langA"></span>
+          <div class="text" id="textA"></div>
+        </div>
+        <div class="face b">
+          <span class="no" id="noB"></span><span class="lang" id="langB"></span>
+          <div class="text" id="textB"></div>
+          <div class="sub" id="subB"></div>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="flipBtn">Lật thẻ</button>
+      <button type="button" id="nextBtn" class="primary">Thẻ tiếp theo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ====== CẤU HÌNH ======
+  // Dán link Google Sheet vào đây (hoặc dùng nút “Sheet” trên trang).
+  const SHEET_URL = "";
+  // ======================
+
+  const KUROSHIRO_JS = "https://cdn.jsdelivr.net/npm/kuroshiro@1.2.0/dist/kuroshiro.min.js";
+  const ANALYZER_JS  = "https://cdn.jsdelivr.net/npm/kuroshiro-analyzer-kuromoji@1.1.0/dist/kuroshiro-analyzer-kuromoji.min.js";
+  const DICT_PATH    = "https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/";
+  const HAS_KANJI = /[\u3400-\u4dbf\u4e00-\u9fff々]/;
+
+  const $ = id => document.getElementById(id);
+  const stateEl = $("state"), studyEl = $("study"), card = $("card");
+  let items = [], order = [], pos = -1, mode = "jp", curFirst = "jp";
+  let kuro = null, furiLoading = false, furiFailed = false;
+  const furiCache = new Map(), furiPending = new Set();
+
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+  let furiOn = store("furiOn") !== "0";
+
+  // ---------- Tải dữ liệu ----------
+  function parseCSV(t) {
+    const rows = []; let row = [], f = "", q = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (q) {
+        if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; }
+        else f += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(f); f = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && t[i + 1] === "\n") i++;
+        row.push(f); rows.push(row); row = []; f = "";
+      } else f += c;
+    }
+    if (f !== "" || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+
+  function sheetInfo(link) {
+    const pub = /\/d\/e\//.test(link) || /output=csv/.test(link);
+    const id = pub ? null : (link.match(/\/d\/([a-zA-Z0-9-_]+)/) || [])[1];
+    const gid = (link.match(/[#&?]gid=(\d+)/) || [])[1];
+    return { pub, id, gid };
+  }
+
+  async function fetchCSV(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const t = await res.text();
+    if (/^\s*<(!doctype|html)/i.test(t)) throw new Error("Google trả về trang HTML (sheet chưa công khai)");
+    return parseCSV(t);
+  }
+
+  // Tải qua thẻ <script> (JSONP): không bị chặn CORS, chạy được cả khi mở file từ ổ cứng.
+  function jsonp(id, gid) {
+    return new Promise((resolve, reject) => {
+      const cb = "__gv" + Date.now();
+      const sc = document.createElement("script");
+      const timer = setTimeout(() => { cleanup(); reject(new Error("quá thời gian chờ")); }, 12000);
+      function cleanup() { clearTimeout(timer); delete window[cb]; sc.remove(); }
+      window[cb] = r => {
+        cleanup();
+        if (r && r.status === "ok") {
+          resolve(r.table.rows.map(row => (row.c || []).map(c => c ? String(c.f != null ? c.f : (c.v != null ? c.v : "")) : "")));
+        } else {
+          const m = r && r.errors && r.errors[0] && (r.errors[0].detailed_message || r.errors[0].message);
+          reject(new Error(m || "sheet chưa công khai"));
+        }
+      };
+      sc.onerror = () => { cleanup(); reject(new Error("không tải được script")); };
+      sc.onload = () => setTimeout(() => {
+        if (window[cb]) { cleanup(); reject(new Error("Google trả về trang đăng nhập, sheet chưa công khai")); }
+      }, 100);
+      sc.src = "https://docs.google.com/spreadsheets/d/" + id + "/gviz/tq?tqx=out:json;responseHandler:" + cb + (gid ? "&gid=" + gid : "");
+      document.head.appendChild(sc);
+    });
+  }
+
+  async function getRows(link) {
+    const { pub, id, gid } = sheetInfo(link);
+    const errs = [];
+    if (pub) {
+      const url = /output=csv/.test(link) ? link : link.replace(/\/pub.*$/, "/pub?output=csv");
+      try { return await fetchCSV(url); } catch (e) { errs.push(e.message); }
+      throw new Error(errs.join("; ") + ". Hãy dán link thường của sheet (có /d/…/edit) thay vì link xuất bản");
+    }
+    if (!id) throw new Error("Link không đúng, cần dạng docs.google.com/spreadsheets/d/…");
+    const base = "https://docs.google.com/spreadsheets/d/" + id;
+    try { return await jsonp(id, gid); } catch (e) { errs.push(e.message); }
+    try { return await fetchCSV(base + "/gviz/tq?tqx=out:csv" + (gid ? "&gid=" + gid : "")); } catch (e) { errs.push(e.message); }
+    try { return await fetchCSV(base + "/export?format=csv" + (gid ? "&gid=" + gid : "")); } catch (e) { errs.push(e.message); }
+    throw new Error(errs.join("; "));
+  }
+
+  function shuffle(n) {
+    const a = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  function setState(msg, err) {
+    studyEl.hidden = true; stateEl.hidden = false;
+    stateEl.className = "state" + (err ? " err" : "");
+    stateEl.textContent = msg;
+    $("progress").textContent = "";
+  }
+
+  function showSettings(open) {
+    $("settings").hidden = !open;
+    $("cfgBtn").setAttribute("aria-expanded", String(open));
+  }
+
+  async function fetchItems(link) {
+    let rows = (await getRows(link)).map(r => r.map(c => (c || "").trim()));
+    while (rows.length && !rows[0].some(Boolean)) rows.shift();
+    if (rows.length && isNaN(Number(rows[0][0]))) rows.shift();
+    return rows
+      .filter(r => r[1] || r[2])
+      .map((r, i) => ({ no: r[0] || String(i + 1), jp: r[1] || "", vi: r[2] || "" }));
+  }
+
+  let currentLink = "", lastLoad = 0, refreshing = false;
+
+  async function load(link) {
+    if (!link) {
+      setState("Dán link Google Sheet vào ô bên trên để bắt đầu.");
+      showSettings(true);
+      return;
+    }
+    setState("Đang tải dữ liệu…");
+    try {
+      items = await fetchItems(link);
+      if (!items.length) { setState("Sheet không có dòng dữ liệu nào ở cột B và C.", true); showSettings(true); return; }
+      currentLink = link; lastLoad = Date.now();
+      order = shuffle(items.length); pos = -1;
+      stateEl.hidden = true; studyEl.hidden = false;
+      showSettings(false);
+      go(1);
+      if (furiOn) initFuri();
+    } catch (e) {
+      setState("Không đọc được sheet: " + (e.message || e), true);
+      showSettings(true);
+    }
+  }
+
+  // Tải lại sheet, giữ nguyên thẻ đang xem nếu thẻ đó còn trong sheet
+  async function refresh(manual) {
+    if (!currentLink || refreshing) return;
+    refreshing = true;
+    const btn = $("refreshBtn");
+    if (manual) btn.textContent = "Đang cập nhật…";
+    try {
+      const fresh = await fetchItems(currentLink);
+      if (!fresh.length) throw new Error("sheet trống");
+      const cur = items[order[pos]];
+      items = fresh;
+      order = shuffle(items.length); pos = 0;
+      const idx = cur ? items.findIndex(x => x.no === cur.no && x.jp === cur.jp && x.vi === cur.vi) : -1;
+      if (idx >= 0) { order = [idx].concat(order.filter(i => i !== idx)); render(false); }
+      else { card.classList.remove("flipped"); render(true); }
+      lastLoad = Date.now();
+      if (manual) { btn.textContent = "Đã cập nhật (" + items.length + " thẻ)"; setTimeout(() => btn.textContent = "Cập nhật", 2500); }
+    } catch (e) {
+      if (manual) { btn.textContent = "Lỗi cập nhật"; setTimeout(() => btn.textContent = "Cập nhật", 3000); }
+    }
+    refreshing = false;
+  }
+
+  // ---------- Furigana ----------
+  function loadScript(src) {
+    return new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = src; s.onload = res; s.onerror = () => rej(new Error("không tải được " + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  function updateFuriBtn() {
+    const b = $("furiBtn");
+    b.setAttribute("aria-pressed", String(furiOn));
+    b.textContent = !furiOn ? "Furigana: tắt"
+      : kuro ? "Furigana"
+      : furiFailed ? "Furigana: lỗi" : "Furigana…";
+  }
+
+  async function initFuri() {
+    if (kuro || furiLoading) return;
+    furiLoading = true; furiFailed = false; updateFuriBtn();
+    try {
+      await loadScript(KUROSHIRO_JS);
+      await loadScript(ANALYZER_JS);
+      const K = window.Kuroshiro.default || window.Kuroshiro;
+      const A = window.KuromojiAnalyzer.default || window.KuromojiAnalyzer;
+      const k = new K();
+      await k.init(new A({ dictPath: DICT_PATH }));
+      kuro = k;
+    } catch (e) { furiFailed = true; }
+    furiLoading = false; updateFuriBtn();
+    if (kuro && items.length) renderFaces();
+  }
+
+  async function ensureFuri(t) {
+    if (furiCache.has(t) || furiPending.has(t)) return;
+    furiPending.add(t);
+    try { furiCache.set(t, await kuro.convert(t, { to: "hiragana", mode: "furigana" })); }
+    catch (e) { furiCache.set(t, null); }
+    furiPending.delete(t);
+    const cur = items[order[pos]];
+    if (cur && cur.jp === t) renderFaces();
+  }
+
+  // ---------- Hiển thị thẻ ----------
+  function paint(el, which, t, small) {
+    el.className = (small ? "sub" : "text") + (which === "jp" ? " jp" : "") + (!small && t.length > 16 ? " long" : "");
+    if (which === "jp" && furiOn && kuro && HAS_KANJI.test(t) && !/[<>&]/.test(t)) {
+      if (furiCache.has(t)) {
+        const h = furiCache.get(t);
+        if (h) { el.innerHTML = h; return; }
+      } else ensureFuri(t);
+    }
+    el.textContent = t;
+  }
+
+  function fill(side, which, it) {
+    $("no" + side).textContent = it.no;
+    $("lang" + side).textContent = which === "jp" ? "日本語" : "Tiếng Việt";
+    paint($("text" + side), which, which === "jp" ? it.jp : it.vi, false);
+  }
+
+  function renderFaces() {
+    const it = items[order[pos]];
+    if (!it) return;
+    const second = curFirst === "jp" ? "vi" : "jp";
+    fill("A", curFirst, it);
+    fill("B", second, it);
+    // Mặt sau: hiện thêm chữ của mặt trước, nhỏ, ở dưới
+    paint($("subB"), curFirst, curFirst === "jp" ? it.jp : it.vi, true);
+    $("progress").textContent = (pos + 1) + " / " + items.length;
+  }
+
+  function render(newSide) {
+    if (newSide) curFirst = mode === "rand" ? (Math.random() < .5 ? "jp" : "vi") : mode;
+    renderFaces();
+  }
+
+  function go(dir) {
+    const np = pos + dir;
+    if (np < 0) return;
+    if (np >= order.length) { order = shuffle(items.length); pos = 0; } else pos = np;
+    if (card.classList.contains("flipped")) {
+      card.classList.remove("flipped");
+      setTimeout(() => render(true), 260);
+    } else render(true);
+  }
+
+  function flip() { card.classList.toggle("flipped"); }
+
+  // ---------- Sự kiện ----------
+  $("nextBtn").addEventListener("click", () => go(1));
+  $("flipBtn").addEventListener("click", flip);
+
+  let swiped = false, sx = 0, sy = 0;
+  const scene = $("scene");
+  scene.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  scene.addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < 60) {
+      swiped = true; setTimeout(() => swiped = false, 350);
+      go(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+  card.addEventListener("click", () => { if (!swiped) flip(); });
+  card.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); flip(); } });
+  document.addEventListener("keydown", e => {
+    if (studyEl.hidden || e.target.tagName === "INPUT") return;
+    if (e.key === " ") { e.preventDefault(); flip(); }
+    else if (e.key === "ArrowRight") go(1);
+    else if (e.key === "ArrowLeft") go(-1);
+  });
+
+  document.querySelectorAll(".modes button").forEach(b => b.addEventListener("click", () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll(".modes button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    if (items.length) {
+      if (card.classList.contains("flipped")) { card.classList.remove("flipped"); setTimeout(() => render(true), 260); }
+      else render(true);
+    }
+  }));
+
+  $("furiBtn").addEventListener("click", () => {
+    furiOn = !furiOn; store("furiOn", furiOn ? "1" : "0");
+    if (furiOn && !kuro) initFuri();
+    updateFuriBtn();
+    if (items.length) renderFaces();
+  });
+  $("refreshBtn").addEventListener("click", () => refresh(true));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && items.length && Date.now() - lastLoad > 5 * 60 * 1000) refresh(false);
+  });
+  $("cfgBtn").addEventListener("click", () => showSettings($("settings").hidden));
+
+  $("saveBtn").addEventListener("click", () => {
+    const v = $("sheetInput").value.trim();
+    if (!v) return;
+    store("sheetUrl", v); load(v);
+  });
+  $("sheetInput").addEventListener("keydown", e => { if (e.key === "Enter") $("saveBtn").click(); });
+
+  updateFuriBtn();
+  const initial = new URLSearchParams(location.search).get("sheet") || SHEET_URL || store("sheetUrl") || "";
+  $("sheetInput").value = initial;
+  load(initial);
+</script>
+</body>
+</html>
