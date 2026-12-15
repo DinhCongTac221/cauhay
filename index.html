@@ -200,7 +200,8 @@
   const furiCache = new Map(), furiPending = new Set();
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
-  let furiOn = store("furiOn") !== "0";
+  // Mặc định TẮT (bộ từ điển furigana nặng ~17 MB, làm điện thoại bị đơ). Bấm nút Furigana để bật.
+  let furiOn = store("furiOn") === "1";
 
   // ---------- Tải dữ liệu ----------
   function parseCSV(t) {
@@ -321,7 +322,7 @@
       stateEl.hidden = true; studyEl.hidden = false;
       showSettings(false);
       go(1);
-      if (furiOn) initFuri();
+      if (furiOn) setTimeout(initFuri, 800);
     } catch (e) {
       setState("Không đọc được sheet: " + (e.message || e), true);
       showSettings(true);
@@ -474,9 +475,9 @@
 
   $("furiBtn").addEventListener("click", () => {
     furiOn = !furiOn; store("furiOn", furiOn ? "1" : "0");
-    if (furiOn && !kuro) initFuri();
     updateFuriBtn();
     if (items.length) renderFaces();
+    if (furiOn && !kuro) setTimeout(initFuri, 300);   // chờ giao diện vẽ xong rồi mới tải
   });
   $("refreshBtn").addEventListener("click", () => refresh(true));
   document.addEventListener("visibilitychange", () => {
